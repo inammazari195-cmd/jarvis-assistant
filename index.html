@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#050b18">
+<title>J.A.R.V.I.S. — Personal AI Interface</title>
+<style>
+:root{--cyan:#55eaff;--blue:#278cff;--bg:#050b18;--muted:#8ba9c8}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% 38%,#102c4d 0%,#071326 42%,#030711 100%);color:#eafaff;font-family:Arial,Helvetica,sans-serif;overflow-x:hidden}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;background:linear-gradient(rgba(85,234,255,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(85,234,255,.035) 1px,transparent 1px);background-size:34px 34px;mask-image:linear-gradient(to bottom,black,transparent 90%)}
+header{display:flex;justify-content:space-between;align-items:center;padding:20px 6%;border-bottom:1px solid #55eaff2b;letter-spacing:3px}
+.brand{font-weight:800;color:var(--cyan);font-size:18px;text-shadow:0 0 15px #55eaff88}
+.status{font-size:11px;color:#9ec8dc;letter-spacing:1.5px}.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#42ffb0;box-shadow:0 0 10px #42ffb0;margin-right:8px}
+main{width:min(920px,92%);margin:32px auto 50px;text-align:center}
+h1{font-size:clamp(26px,5vw,42px);letter-spacing:7px;margin:8px 0;color:#e8fbff;text-shadow:0 0 20px #278cff88}
+.sub{font-size:12px;letter-spacing:3px;color:var(--muted);margin-bottom:25px}
+.core-wrap{height:290px;display:grid;place-items:center;position:relative;margin:10px auto 18px}
+.core{width:190px;height:190px;border:1px solid #55eaffaa;border-radius:50%;display:grid;place-items:center;position:relative;background:radial-gradient(circle,#1c719077 0%,#0c2b4a88 42%,#071326 70%);box-shadow:0 0 25px #278cff55,inset 0 0 35px #55eaff22;transition:.3s}
+.core:before,.core:after{content:"";position:absolute;border:1px solid #55eaff88;border-radius:50%;inset:-17px;animation:spin 12s linear infinite;border-left-color:transparent;border-right-color:transparent}
+.core:after{inset:-34px;border-color:#278cff66;border-top-color:transparent;border-bottom-color:transparent;animation-direction:reverse;animation-duration:8s}
+.core span{font-size:48px;color:var(--cyan);text-shadow:0 0 24px var(--cyan);font-weight:200}
+.orbit{position:absolute;width:260px;height:260px;border:1px dashed #55eaff33;border-radius:50%;animation:spin 25s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.listening .core{box-shadow:0 0 55px #55eaffaa,inset 0 0 55px #55eaff55;transform:scale(1.04)}
+.listening .core span{animation:pulse .8s infinite alternate}
+@keyframes pulse{to{opacity:.35;transform:scale(.85)}}
+.controls{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin:18px 0}
+button{border:1px solid #55eaff88;background:#0b2741;color:#dffaff;padding:13px 20px;border-radius:7px;font-weight:700;letter-spacing:1px;cursor:pointer;box-shadow:0 0 14px #278cff22}
+button:hover{background:#123b5c;box-shadow:0 0 20px #55eaff55}
+button.primary{background:linear-gradient(120deg,#0878bd,#1647a1);border-color:var(--cyan);min-width:165px}
+button:disabled{opacity:.5;cursor:not-allowed}
+.input-row{display:flex;gap:8px;max-width:650px;margin:0 auto}
+input{flex:1;min-width:0;background:#07182a;border:1px solid #55eaff55;border-radius:7px;padding:14px;color:white;font-size:15px;outline:none}
+input:focus{border-color:var(--cyan);box-shadow:0 0 12px #55eaff33}
+.panel{margin:24px auto 0;max-width:720px;text-align:left;border:1px solid #55eaff3d;background:#071426c9;border-radius:10px;padding:18px;box-shadow:0 8px 35px #0005}
+.panel-title{font-size:11px;color:var(--cyan);letter-spacing:2px;margin-bottom:10px}
+#response{min-height:48px;line-height:1.6;color:#e2f5ff;white-space:pre-wrap}
+#heard{font-size:12px;color:#90acc4;margin-top:8px;min-height:18px}
+.quick{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:18px auto}
+.quick button{font-size:11px;padding:9px 12px}
+footer{color:#66839e;font-size:11px;line-height:1.6;margin:25px auto;max-width:700px}
+@media(max-width:520px){header{padding:16px 4%}.brand{font-size:15px}main{margin-top:24px}.core-wrap{height:260px}.core{width:160px;height:160px}.orbit{width:225px;height:225px}.input-row{flex-direction:column}.input-row button{width:100%}}
+</style>
+</head>
+<body>
+<header><div class="brand">◈ J.A.R.V.I.S.</div><div class="status"><span class="dot"></span>SYSTEM ONLINE</div></header>
+<main>
+  <h1>JARVIS</h1>
+  <div class="sub">Aap ka personal intelligent assistant</div>
+  <div class="core-wrap" id="coreWrap"><div class="orbit"></div><div class="core"><span>✧</span></div></div>
+  <div id="statusText" class="sub">Aap ke command ka muntazir hoon</div>
+  <div class="controls">
+    <button class="primary" id="micBtn">🎙 Sunna shuru karein</button>
+    <button id="stopBtn">■ Voice band karein</button>
+  </div>
+  <div class="input-row">
+    <input id="commandInput" type="text" placeholder="Apna command likhein… misal: YouTube kholo" autocomplete="off">
+    <button class="primary" id="sendBtn">Command bhejein</button>
+  </div>
+  <div class="quick">
+    <button data-command="Waqt بتاؤ">Waqt</button>
+    <button data-command="آج کی Tareekh بتاؤ">Tareekh</button>
+    <button data-command="YouTube kholo">YouTube kholo</button>
+    <button data-command="Google kholo">Google kholo</button>
+    <button data-command="Lateefa سناؤ">Lateefa</button>
+  </div>
+  <section class="panel">
+    <div class="panel-title">◉ JARVIS KA JAWAB</div>
+    <div id="response">Assalam-o-alaikum! Main JARVIS hoon. Mic dabayein ya apna command type karein.</div>
+    <div id="heard"></div>
+  </section>
+  <footer>Browser version • Urdu voice recognition Chrome aur phone support par depend karti hai. Yeh version basic commands chalata hai; full AI ke liye secure AI connection chahiye.</footer>
+</main>
+<script>
+const responseBox=document.getElementById('response');
+const heardBox=document.getElementById('heard');
+const statusText=document.getElementById('statusText');
+const coreWrap=document.getElementById('coreWrap');
+const micBtn=document.getElementById('micBtn');
+const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
+let recognition=null;
+let isListening=false;
+
+function speak(text){
+  if(!('speechSynthesis' in window)) return;
+  window.speechSynthesis.cancel();
+  const utterance=new SpeechSynthesisUtterance(text);
+  utterance.rate=1; utterance.pitch=0.92; utterance.lang='ur-PK';
+  window.speechSynthesis.speak(utterance);
+}
+function reply(text,shouldSpeak=true){
+  responseBox.textContent=text;
+  statusText.textContent='SYSTEM RESPONSE';
+  if(shouldSpeak) speak(text);
+}
+function openSearch(query){
+  window.open('https://www.google.com/search?q='+encodeURIComponent(query),'_blank','noopener');
+  reply(query+' کے بارے میں ویب پر تلاش کر رہا ہوں۔');
+}
+function handleCommand(raw){
+  const command=raw.trim();
+  if(!command) return;
+  heardBox.textContent='COMMAND: '+command;
+  const c=command.toLowerCase();
+  if(/\b(hello|hi|hey)\b/.test(c) || c.includes('السلام') || c.includes('سلام') || c.includes('ہیلو') || c.includes('salam')){
+    reply('السلام علیکم! میں جاروس ہوں۔ بتائیے، میں آپ کی کیا مدد کر سکتا ہوں؟');
+  }else if(c.includes('Waqt') || c.includes('time') || c.includes('ٹائم')){
+    reply('ابھی Waqt ہے '+new Date().toLocaleTimeString('ur-PK', {hour:'2-digit',minute:'2-digit'})+'.');
+   }else if(c.includes('Tareekh') || c.includes('آج کون سا دن') || c.includes('date') || c.includes('day today')){
+    reply('آج '+new Date().toLocaleDateString('ur-PK', {weekday:'long',year:'numeric',month:'long',day:'numeric'})+' ہے۔');
+  }else if(c.includes('youtube') || c.includes('یوٹیوب') || c.includes('YouTube kholo') || c.includes('یوٹیوب کھولیں')){
+    window.open('https://www.youtube.com/','_blank','noopener'); reply('یوٹیوب کھول رہا ہوں۔');
+  }else if(c.includes('google') || c.includes('گوگل') || c.includes('google kholo') || c.includes('google khol do')){
+    window.open('https://www.google.com/','_blank','noopener'); reply('گوگل کھول رہا ہوں۔');
+  }else if(c.startsWith('search for ')||c.startsWith('search ') || c.includes('talaash karo') || c.includes('search karo') || c.includes('تلاش کرو') || c.includes('تلاش کریں')){
+    const q = command.replace(/^search for\s+/i,'').replace(/^search\s+/i,'').replace('گوگل پر','').replace('تلاش کرو','').replace('تلاش کریں','').trim();
+    openSearch(q || command);
+  }else if(c.includes('weather') || c.includes('موسم')){
+    openSearch('weather today'); reply('I will open a web search for the latest weather.');
+  }else if(c.includes('who are you')||c.includes('your name')){
+    reply('میں جاروس ہوں، آپ کا ذاتی اسسٹنٹ۔ میں آپ کی آواز اور ٹیکسٹ کمانڈز پر کام کر سکتا ہوں۔');
+  }else if(c.includes('joke')){
+    reply('کمپیوٹر ڈاکٹر کے پاس کیوں گیا؟ کیونکہ اسے وائرس ہو گیا تھا!');
+  }else if(c.includes('stop')||c.includes('be quiet')){
+    window.speechSynthesis.cancel(); reply('Voice output stopped.',false);
+  }else if(c.includes('help')||c.includes('what can you do')){
+    reply('میں Waqt اور Tareekh بتا سکتا ہوں، یوٹیوب اور گوگل کھول سکتا ہوں، اور انٹرنیٹ پر تلاش کر سکتا ہوں۔ مثال کے طور پر کہیں: YouTube kholo۔');
+  }else{
+    reply('معاف کیجیے، میں ابھی یہ کمانڈ نہیں سمجھ سکا۔ آپ کہیں: Waqt بتاؤ، Tareekh بتاؤ، YouTube kholo، یا گوگل پر تلاش کرو۔');
+  }
+}
+function startListening(){
+  if(!SpeechRecognition){
+    reply('Voice recognition is not supported in this browser or device. Please use the text command box, or try an updated Chrome browser.',false);
+    statusText.textContent='VOICE NOT AVAILABLE'; return;
+  }
+  if(isListening) return;
+  recognition=new SpeechRecognition();
+  recognition.lang='ur-PK';
+  recognition.interimResults=false;
+  recognition.maxAlternatives=1;
+  recognition.onstart=()=>{isListening=true;coreWrap.classList.add('listening');statusText.textContent='Sun raha hoon… boliye';micBtn.textContent='🎙 سن رہا ہوں…';};
+  recognition.onresult=(event)=>{const transcript=event.results[0][0].transcript;heardBox.textContent='HEARD: '+transcript;handleCommand(transcript);};
+  recognition.onerror=(event)=>{reply('Microphone issue: '+event.error+'. Check microphone permission and try again.',false);};
+  recognition.onend=()=>{isListening=false;coreWrap.classList.remove('listening');statusText.textContent='Aap ke command ka muntazir hoon';micBtn.textContent='🎙 Sunna shuru karein';};
+  try{recognition.start();}catch(e){reply('Could not start the microphone. Please try again.',false);}
+}
+micBtn.addEventListener('click',startListening);
+document.getElementById('stopBtn').addEventListener('click',()=>{if(recognition&&isListening)recognition.stop();window.speechSynthesis.cancel();statusText.textContent='VOICE STOPPED';});
+document.getElementById('sendBtn').addEventListener('click',()=>{const input=document.getElementById('commandInput');handleCommand(input.value);input.value='';});
+document.getElementById('commandInput').addEventListener('keydown',e=>{if(e.key==='Enter')document.getElementById('sendBtn').click();});
+document.querySelectorAll('[data-command]').forEach(btn=>btn.addEventListener('click',()=>handleCommand(btn.dataset.command)));
+</script>
+</body>
+</html>
