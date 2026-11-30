@@ -127,7 +127,23 @@ function handleCommand(raw){
     window.speechSynthesis.cancel(); reply('Voice output stopped.',false);
   }else if(c.includes('help')||c.includes('what can you do')){
     reply('میں Waqt اور Tareekh بتا سکتا ہوں، یوٹیوب اور گوگل کھول سکتا ہوں، اور انٹرنیٹ پر تلاش کر سکتا ہوں۔ مثال کے طور پر کہیں: YouTube kholo۔');
-  }else{
+  }else{// ... (pehle wala code jaise waqt, tareekh, youtube) ...
+
+// YE NAYA CODE HAI (Ise else ke upar dalein)
+else if (c.includes('salam') || c.includes('hello') || c.includes('hi')) {
+    reply('Walaikum Assalam! Main JARVIS hoon. Bataiye main aapki kya madad kar sakta hoon?');
+}
+else if (c.includes('tumhara naam') || c.includes('who are you')) {
+    reply('Mera naam JARVIS hai. Main aapka personal AI assistant hoon, jo aapke commands sunta hai.');
+}
+else if (c.includes('khana') || c.includes('biryani')) {
+    reply('Mujhe toh biryani bohat pasand hai, lekin main sirf code kha sakta hoon! 😄');
+}
+// NAYA CODE KHATAM
+
+else {
+    reply('Maaf kijiye, main abhi ye command samajh nahi saka.');
+  }
     reply('معاف کیجیے، میں ابھی یہ کمانڈ نہیں سمجھ سکا۔ آپ کہیں: Waqt بتاؤ، Tareekh بتاؤ، YouTube kholo، یا گوگل پر تلاش کرو۔');
   }
 }
