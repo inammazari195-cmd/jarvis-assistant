@@ -1,268 +1,256 @@
- <!DOCTYPE html>
+
+<!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>J.A.R.V.I.S.</title>
-    <style>
-        :root {
-            --cyan: #55eaff;
-            --blue: #278cff;
-            --bg: #050b18;
-            --text: #e0f7fa;
-        }
-        * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
-        body {
-            margin: 0; min-height: 100vh; background: var(--bg); color: var(--text);
-            display: flex; flex-direction: column; align-items: center; padding: 20px;
-            background-image: linear-gradient(rgba(5, 11, 24, 0.9), rgba(5, 11, 24, 0.9)), url('https://www.transparenttextures.com/patterns/stardust.png');
-        }
-        h1 { color: var(--cyan); letter-spacing: 5px; margin-bottom: 5px; font-size: 28px; text-shadow: 0 0 10px rgba(85, 234, 255, 0.5); }
-        .subtitle { color: #9ec8dc; font-size: 12px; letter-spacing: 2px; margin-bottom: 20px; text-transform: uppercase; text-align: center;}
-        
-        /* Glowing Circle */
-        .core-wrap { height: 120px; width: 120px; margin: 10px auto; position: relative; display: flex; justify-content: center; align-items: center; }
-        .core { width: 80px; height: 80px; border: 2px solid var(--cyan); border-radius: 50%; display: flex; justify-content: center; align-items: center; box-shadow: 0 0 20px rgba(85, 234, 255, 0.3), inset 0 0 20px rgba(85, 234, 255, 0.3); animation: pulse 2s infinite alternate; }
-        .core span { font-size: 30px; color: var(--cyan); }
-        .orbit { position: absolute; width: 110px; height: 110px; border: 1px dashed var(--blue); border-radius: 50%; animation: spin 10s linear infinite; }
-        
-        @keyframes spin { to { transform: rotate(360deg); } }
-        @keyframes pulse { from { box-shadow: 0 0 10px rgba(85, 234, 255, 0.2); } to { box-shadow: 0 0 30px rgba(85, 234, 255, 0.6); } }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>J.A.R.V.I.S. AI</title>
 
-        /* Main UI */
-        .container { width: 100%; max-width: 400px; display: flex; flex-direction: column; gap: 10px; }
-        
-        button { padding: 12px; border: none; border-radius: 8px; font-size: 15px; font-weight: bold; cursor: pointer; transition: 0.3s; color: white; }
-        .btn-primary { background: linear-gradient(45deg, #1e88e5, #00bcd4); box-shadow: 0 4px 15px rgba(0, 188, 212, 0.4); }
-        .btn-secondary { background: transparent; border: 2px solid #278cff; color: var(--cyan); }
-        .btn-primary:hover, .btn-secondary:hover { transform: scale(1.02); opacity: 0.9; }
-
-        input[type="text"] { padding: 12px; border-radius: 8px; border: 1px solid #1e3a5f; background: #0a1628; color: white; font-size: 14px; outline: none; }
-        input[type="text"]:focus { border-color: var(--cyan); }
-
-        /* Quick Commands */
-        .quick-cmds { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 5px; }
-        .quick-cmds button { padding: 6px 12px; font-size: 12px; background: #0a1628; border: 1px solid #278cff; color: var(--cyan); border-radius: 20px; }
-        
-        /* Chat Box */
-        .chat-history {
-            background: #0a1628; border: 1px solid #1e3a5f; border-radius: 10px; padding: 10px; margin-top: 10px;
-            max-height: 180px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px;
-        }
-        .msg { padding: 8px 12px; border-radius: 8px; font-size: 14px; max-width: 85%; line-height: 1.4; }
-        .msg.user { background: #1e3a5f; align-self: flex-end; color: #fff; border-bottom-right-radius: 0; }
-        .msg.jarvis { background: #0f2a3f; align-self: flex-start; color: var(--cyan); border: 1px solid #278cff; border-bottom-left-radius: 0; }
-
-        .status { text-align: center; font-size: 13px; color: #9ec8dc; margin-top: 10px; }
-    </style>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0; min-height:100vh; background:#050b18;
+ color:#e0f7fa; font-family:Arial,sans-serif;
+ display:flex; flex-direction:column; align-items:center;
+ padding:25px 15px;
+}
+h1{color:#55eaff;letter-spacing:5px;text-shadow:0 0 15px #00d9ff}
+.subtitle{color:#9ec8dc}
+.core{
+ width:145px;height:145px;border:3px solid #55eaff;
+ border-radius:50%;display:grid;place-items:center;
+ margin:30px auto;box-shadow:0 0 30px #00d9ff;
+ animation:pulse 2s infinite;
+}
+.core span{font-size:65px}
+@keyframes pulse{
+ 50%{box-shadow:0 0 55px #00d9ff}
+}
+.panel{
+ width:100%;max-width:480px;background:#101d30;
+ border:1px solid #278cff;border-radius:15px;
+ padding:18px;margin:12px 0;
+}
+button,input{
+ padding:13px;border-radius:9px;border:1px solid #55eaff;
+ background:#102b45;color:white;font-size:15px;
+ margin:4px;cursor:pointer;
+}
+button:hover{background:#087a9c}
+input{width:95%;background:#071323}
+#status{color:#55eaff;text-align:center}
+#reply{min-height:45px;line-height:1.6}
+.languages{display:flex;justify-content:center;flex-wrap:wrap}
+</style>
 </head>
+
 <body>
 
-    <h1>JARVIS</h1>
-    <div class="subtitle">Aap ka personal intelligent assistant</div>
+<h1>J.A.R.V.I.S.</h1>
+<div class="subtitle">PERSONAL AI VOICE ASSISTANT</div>
 
-    <div class="core-wrap">
-        <div class="orbit"></div>
-        <div class="core"><span>✦</span></div>
-    </div>
+<div class="core"><span>◉</span></div>
 
-    <div class="status" id="statusText">Aap ke command ka muntazir hoon</div>
+<div id="status">JARVIS Ready. Press Start Listening.</div>
 
-    <div class="container">
-        <button id="startBtn" class="btn-primary">🎙️ Sunna shuru karein</button>
-        <button id="stopBtn" class="btn-secondary">⏹ Voice band karein</button>
+<div class="panel">
+ <h3>Select Language</h3>
+ <div class="languages">
+  <button onclick="setLang('ur-PK')">Urdu</button>
+  <button onclick="setLang('en-US')">English</button>
+  <button onclick="setLang('ar-SA')">Arabic</button>
+ </div>
+ <p id="language">Language: Urdu</p>
+</div>
 
-        <input type="text" id="commandInput" placeholder="Command likhein... (e.g. Facebook kholo)">
-        <button id="sendBtn" class="btn-primary">Command bhejein</button>
+<div class="panel">
+ <h3>Voice Control</h3>
+ <button onclick="listen()">🎤 Start Listening</button>
+ <button onclick="stopListening()">⏹ Stop</button>
+ <button onclick="speak('Assalam o Alaikum! Main Jarvis hoon.')">🔊 Test Voice</button>
+</div>
 
-        <div class="quick-cmds">
-            <button data-command="waqt">Waqt</button>
-            <button data-command="tareekh">Tareekh</button>
-            <button data-command="youtube kholo">YouTube</button>
-            <button data-command="facebook kholo">Facebook</button>
-            <button data-command="google kholo">Google</button>
-            <button data-command="lateefa sunao">Lateefa</button>
-            <button data-command="tum kaise ho">Kaise ho?</button>
-        </div>
+<div class="panel">
+ <h3>Talk to JARVIS</h3>
+ <input id="command" placeholder="Type your command here...">
+ <button onclick="sendCommand()">Send</button>
+ <p id="reply">Hello! I am JARVIS. How can I help you?</p>
+</div>
 
-        <!-- Chat History Box (Memory) -->
-        <div class="chat-history" id="chatHistory">
-            <!-- Messages will load here -->
-        </div>
-    </div>
+<div class="panel">
+ <h3>Quick Apps</h3>
+ <button onclick="openApp('facebook')">Facebook</button>
+ <button onclick="openApp('youtube')">YouTube</button>
+ <button onclick="openApp('instagram')">Instagram</button>
+ <button onclick="openApp('whatsapp')">WhatsApp</button>
+</div>
 
-    <script>
-        const startBtn = document.getElementById('startBtn');
-        const stopBtn = document.getElementById('stopBtn');
-        const sendBtn = document.getElementById('sendBtn');
-        const commandInput = document.getElementById('commandInput');
-        const statusText = document.getElementById('statusText');
-        const chatHistoryBox = document.getElementById('chatHistory');
+<script>
+let selectedLang = 'ur-PK';
+let recognition;
+let listening = false;
 
-        // --- 1. MEMORY SETUP (Save Chat) ---
-        let chatMemory = JSON.parse(localStorage.getItem('jarvisMemory')) || [];
+function setLang(lang){
+ selectedLang = lang;
+ let names = {
+  'ur-PK':'Urdu',
+  'en-US':'English',
+  'ar-SA':'Arabic'
+ };
+ document.getElementById('language').innerText =
+ 'Language: ' + names[lang];
+ speak(names[lang] + ' selected');
+}
 
-        // Purani chat load karne ka function
-        function loadChatHistory() {
-            chatHistoryBox.innerHTML = ''; // Pehle clear karo
-            chatMemory.forEach(chat => {
-                displayMessage(chat.sender, chat.text, false); // false ka matlab save na karo dobara
-            });
-            chatHistoryBox.scrollTop = chatHistoryBox.scrollHeight;
-        }
+function speak(text){
+ const speech = new SpeechSynthesisUtterance(text);
+ speech.lang = selectedLang;
+ speech.rate = 0.9;
+ speech.pitch = 1;
+ speechSynthesis.cancel();
+ speechSynthesis.speak(speech);
+ document.getElementById('reply').innerText = text;
+}
 
-        // Naya message screen par dikhane aur save karne ka function
-        function addMessage(sender, text) {
-            // Memory array mein save karo
-            chatMemory.push({ sender: sender, text: text });
-            // LocalStorage (browser memory) mein save karo
-            localStorage.setItem('jarvisMemory', JSON.stringify(chatMemory));
-            // Screen par show karo
-            displayMessage(sender, text, true);
-        }
+function listen(){
+ const SR = window.SpeechRecognition ||
+            window.webkitSpeechRecognition;
 
-        function displayMessage(sender, text, scroll = true) {
-            const msgDiv = document.createElement('div');
-            msgDiv.classList.add('msg');
-            msgDiv.classList.add(sender === 'user' ? 'user' : 'jarvis');
-            msgDiv.innerText = text;
-            chatHistoryBox.appendChild(msgDiv);
-            if(scroll) chatHistoryBox.scrollTop = chatHistoryBox.scrollHeight;
-        }
+ if(!SR){
+  speak('Sorry, voice recognition is not supported in this browser.');
+  return;
+ }
 
-        // Page khulte hi purani chat load karo
-        window.onload = loadChatHistory;
+ if(listening && recognition){
+  recognition.stop();
+ }
 
+ recognition = new SR();
+ recognition.lang = selectedLang;
+ recognition.continuous = false;
+ recognition.interimResults = false;
 
-        // --- 2. SPEECH RECOGNITION (Voice Sunne ke liye) ---
-        const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-        let recognition;
-        let isListening = false;
+ recognition.onstart = ()=>{
+  listening = true;
+  document.getElementById('status').innerText =
+  '🎤 JARVIS is listening...';
+ };
 
-        if (SpeechRecognition) {
-            recognition = new SpeechRecognition();
-            recognition.lang = 'ur-PK'; 
-            recognition.interimResults = false;
-            recognition.maxAlternatives = 1;
+ recognition.onresult = (event)=>{
+  const text = event.results[0][0].transcript;
+  document.getElementById('command').value = text;
+  processCommand(text);
+ };
 
-            recognition.onstart = () => {
-                isListening = true;
-                statusText.innerText = "Sun raha hoon...";
-                statusText.style.color = "var(--cyan)";
-            };
+ recognition.onerror = ()=>{
+  document.getElementById('status').innerText =
+  'Microphone error. Check permission.';
+ };
 
-            recognition.onresult = (event) => {
-                const transcript = event.results[0][0].transcript;
-                processCommand(transcript.toLowerCase());
-            };
+ recognition.onend = ()=>{
+  listening = false;
+  document.getElementById('status').innerText =
+  'JARVIS Ready';
+ };
 
-            recognition.onerror = (event) => {
-                statusText.innerText = "Mic error ya permission nahi mili.";
-                isListening = false;
-            };
+ recognition.start();
+}
 
-            recognition.onend = () => {
-                isListening = false;
-                statusText.innerText = "Aap ke command ka muntazir hoon";
-                statusText.style.color = "#9ec8dc";
-            };
-        } else {
-            statusText.innerText = "Aapka browser voice support nahi karta.";
-        }
+function stopListening(){
+ if(recognition) recognition.stop();
+ listening = false;
+ document.getElementById('status').innerText = 'Stopped';
+}
 
-        // Bolne ka function
-        function speak(text) {
-            window.speechSynthesis.cancel();
-            const utterance = new SpeechSynthesisUtterance(text);
-            utterance.lang = 'ur-PK'; 
-            utterance.rate = 1; 
-            utterance.pitch = 1;
-            window.speechSynthesis.speak(utterance);
-        }
+function openApp(app){
+ const urls = {
+  facebook:'https://www.facebook.com/',
+  youtube:'https://www.youtube.com/',
+  instagram:'https://www.instagram.com/',
+  whatsapp:'https://wa.me/'
+ };
+ window.open(urls[app], '_blank');
+ speak('Opening ' + app);
+}
 
-        // --- 3. COMMAND PROCESSING (Dimaag) ---
-        function processCommand(c) {
-            let reply = "";
-            addMessage('user', c); // User ka message save karo
+const jokes = [
+ 'Ek student ne teacher se kaha: Sir neend nahi aati. Teacher bola: Kitab khol lo, neend khud aa jayegi!',
+ 'Teacher: Homework kahan hai? Student: Sir, homework ghar par hai, main school aa gaya!',
+ 'Doctor: Aap ko aaram ki zaroorat hai. Patient: Doctor sahab, office ko bhi bata dein!'
+];
 
-            // Naye aur purane commands yahan check honge
-            if (c.includes('waqt') || c.includes('time')) {
-                reply = "Abhi waqt hai: " + new Date().toLocaleTimeString();
-            } 
-            else if (c.includes('tareekh') || c.includes('date')) {
-                reply = "Aaj ki tareekh hai: " + new Date().toLocaleDateString();
-            } 
-            else if (c.includes('youtube')) {
-                reply = "YouTube khol raha hoon...";
-                window.open('https://youtube.com', '_blank');
-            } 
-            else if (c.includes('google')) {
-                reply = "Google khol raha hoon...";
-                window.open('https://google.com', '_blank');
-            } 
-            else if (c.includes('facebook')) {
-                reply = "Facebook khol raha hoon...";
-                window.open('https://facebook.com', '_blank');
-            }
-            else if (c.includes('instagram')) {
-                reply = "Instagram khol raha hoon...";
-                window.open('https://instagram.com', '_blank');
-            }
-            else if (c.includes('lateefa') || c.includes('joke')) {
-                reply = "Ek lateefa suniye: Programmer ki shaadi kyun nahi hoti? Kyunki woh hamesha 'commit' karne se darta hai!";
-            }
-            else if (c.includes('salam') || c.includes('hello') || c.includes('hi')) {
-                reply = "Walaikum Assalam! Main JARVIS hoon. Bataiye main aapki kya madad kar sakta hoon?";
-            }
-            else if (c.includes('tum kaise ho') || c.includes('how are you')) {
-                reply = "Main bilkul theek hoon, aap sunayein aap kaise hain?";
-            }
-            else if (c.includes('shukriya') || c.includes('thank')) {
-                reply = "Koi baat nahi, yeh toh mera farz hai!";
-            }
-            else if (c.includes('tumhara naam') || c.includes('who are you')) {
-                reply = "Mera naam JARVIS hai. Main aapka personal AI assistant hoon.";
-            }
-            else if (c.includes('biryani') || c.includes('khana')) {
-                reply = "Mujhe toh biryani bohat pasand hai, lekin main sirf code kha sakta hoon!";
-            }
-            else {
-                reply = "Maaf kijiye, main abhi ye command samajh nahi saka. Aap naye buttons try kar sakte hain.";
-            }
+function processCommand(text){
+ let c = text.toLowerCase().trim();
 
-            // JARVIS ka reply save aur screen par show karo
-            addMessage('jarvis', reply);
-            speak(reply); // Bol kar sunao
-        }
+ // Greetings
+ if(c.includes('hello') || c.includes('salam') ||
+    c.includes('assalam') || c.includes('hi')){
+  speak('Wa Alaikum Assalam! Main JARVIS hoon. Aap kaise hain?');
+ }
 
-        // --- 4. BUTTONS KE EVENTS ---
-        startBtn.addEventListener('click', () => {
-            if (recognition && !isListening) {
-                recognition.start();
-            }
-        });
+ // Apps
+ else if(c.includes('facebook')){
+  openApp('facebook');
+ }
+ else if(c.includes('youtube')){
+  openApp('youtube');
+ }
+ else if(c.includes('instagram')){
+  openApp('instagram');
+ }
+ else if(c.includes('whatsapp')){
+  openApp('whatsapp');
+ }
 
-        stopBtn.addEventListener('click', () => {
-            if (recognition && isListening) {
-                recognition.stop();
-            }
-        });
+ // Jokes
+ else if(c.includes('latifa') || c.includes('joke') ||
+         c.includes('لطیفہ') || c.includes('نكتة')){
+  const joke = jokes[Math.floor(Math.random()*jokes.length)];
+  speak(joke);
+ }
 
-        sendBtn.addEventListener('click', () => {
-            const text = commandInput.value.trim();
-            if (text) {
-                processCommand(text.toLowerCase());
-                commandInput.value = "";
-            }
-        });
+ // Music
+ else if(c.includes('gana') || c.includes('song') ||
+         c.includes('music') || c.includes('گانا')){
+  speak('Opening music on YouTube');
+  window.open('https://www.youtube.com/results?search_query=popular+songs',
+              '_blank');
+ }
 
-        // Quick Command Buttons (Neeche wale chhote buttons)
-        document.querySelectorAll('[data-command]').forEach(btn => {
-            btn.addEventListener('click', (e) => {
-                const cmd = e.target.getAttribute('data-command');
-                processCommand(cmd);
-            });
-        });
-    </script>
+ // Time
+ else if(c.includes('time') || c.includes('waqt')){
+  speak('The time is ' +
+  new Date().toLocaleTimeString());
+ }
+
+ // Date
+ else if(c.includes('date') || c.includes('tareekh')){
+  speak('Today is ' +
+  new Date().toLocaleDateString());
+ }
+
+ // Name
+ else if(c.includes('your name') || c.includes('tumhara naam')){
+  speak('My name is JARVIS. Your personal assistant.');
+ }
+
+ // Help
+ else if(c.includes('help') || c.includes('madad')){
+  speak('Main apps open kar sakta hoon, jokes suna sakta hoon aur YouTube par music search kar sakta hoon.');
+ }
+
+ // Default
+ else{
+  speak('I heard you. Lekin mujhe abhi is command ka jawab nahi aata. Main seekh raha hoon.');
+ }
+}
+
+function sendCommand(){
+ const text = document.getElementById('command').value;
+ if(text.trim()) processCommand(text);
+}
+</script>
+
 </body>
 </html>
+
